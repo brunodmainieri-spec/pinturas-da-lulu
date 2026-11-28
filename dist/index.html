@@ -33,15 +33,15 @@ header.top small{color:var(--mut);font-size:14px}
 .view{display:none}.view.on{display:block}
 
 /* seletor */
-.swatch{height:132px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:flex;align-items:flex-end;justify-content:space-between;padding:14px 16px;transition:background .15s}
+.swatch{height:88px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:flex;align-items:flex-end;justify-content:space-between;padding:14px 16px;transition:background .15s}
 .swatch .hex{font:800 15px Nunito;letter-spacing:.06em;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#2B2522}
 .swatch .lbl{font:600 14px Nunito;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#2B2522}
-.pad{position:relative;margin-top:14px;border-radius:var(--radius);overflow:hidden;touch-action:none;aspect-ratio:1/1;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px -12px rgba(60,40,30,.25)}
+.pad{position:relative;margin-top:14px;border-radius:var(--radius);overflow:hidden;touch-action:none;aspect-ratio:16/11;max-height:34vh;width:100%;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px -12px rgba(60,40,30,.25)}
 .pad canvas{display:block;width:100%;height:100%}
 .knob{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.25);pointer-events:none}
 .slider{margin-top:16px}
 .slider label{display:flex;justify-content:space-between;font:600 14px Nunito;color:var(--mut);margin-bottom:8px}
-.track{position:relative;height:40px;border-radius:999px;touch-action:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.track{position:relative;height:40px;border-radius:999px;touch-action:pan-y;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
 .track .knob{top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
 .btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:17px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:800 17px Nunito;letter-spacing:.01em}
 .btn:active{transform:scale(.985)}
@@ -51,8 +51,8 @@ header.top small{color:var(--mut);font-size:14px}
 .modes button{flex:1;padding:11px;border:0;border-radius:999px;background:transparent;font:800 15px Nunito;color:var(--mut)}
 .modes button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -4px rgba(60,40,30,.4)}
 .btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
-.photo{position:relative;margin-top:14px;border-radius:var(--radius);overflow:hidden;touch-action:none;box-shadow:0 8px 24px -12px rgba(60,40,30,.25)}
-.photo canvas{display:block;width:100%;height:auto}
+.photo{position:relative;width:fit-content;max-width:100%;margin:14px auto 0;border-radius:var(--radius);overflow:hidden;touch-action:none;box-shadow:0 8px 24px -12px rgba(60,40,30,.25)}
+.photo canvas{display:block;max-width:100%;max-height:46vh;width:auto;height:auto}
 /* receita */
 .recipe{margin-top:18px;background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 30px -18px rgba(60,40,30,.35)}
 .compare{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;height:74px}
@@ -78,6 +78,17 @@ header.top small{color:var(--mut);font-size:14px}
 .alt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:transparent;font:600 14px Nunito;color:var(--ink);text-align:left}
 .alt i{flex:none;width:26px;height:26px;border-radius:8px}
 .hint{color:var(--mut);font-size:14px;text-align:center;margin-top:14px}
+.big{margin-top:14px;padding:14px 14px 12px;border-radius:16px;background:#EEF2F7;color:#2F3A4A;font-size:15px}
+.big h4{font:800 16px Nunito;margin-bottom:6px;color:#1F2937}
+.big p{margin:6px 0}
+.big ul{list-style:none;margin:8px 0}
+.big li{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #CBD5E1}
+.big li:first-child{border-top:0}
+.big li i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 4px rgba(0,0,0,.18)}
+.big li b{margin-left:auto;font-weight:800;white-space:nowrap}
+.big ol{padding-left:20px;margin-top:6px}
+.big ol li{display:list-item;border:0;padding:3px 0}
+.again{margin-top:14px;width:100%;padding:14px;border:0;border-radius:999px;background:#EDE4D8;font:800 15px Nunito;color:var(--ink)}
 
 /* dicas */
 .guide h2{font-size:26px;margin:4px 2px 6px}
@@ -1302,7 +1313,14 @@ if (typeof module !== 'undefined') module.exports = { PAINTS: PAINTS, prepPaints
         + '<span class="pt">'+i.parts+'<small>'+(i.parts===1?'parte':'partes')+'</small></span></div>';
     });
     var steps = [];
-    if (r.items.length > 1) {
+    var mn = Math.min.apply(null, r.items.map(function(i){return i.parts;})), mx = Math.max.apply(null, r.items.map(function(i){return i.parts;}));
+    var bigRatio = r.items.length > 1 && mx / mn >= 6;
+    function qtd(p){ // menor tinta = 1 grão de arroz (≈ 1/4 de ervilha)
+      var arroz = p / mn, erv = arroz / 4;
+      if (erv >= 1) { var e = Math.round(erv * 2) / 2; return '≈ ' + String(e).replace('.', ',') + (e === 1 ? ' ervilha' : ' ervilhas'); }
+      var a = Math.round(arroz); return a + (a === 1 ? ' grão de arroz' : ' grãos de arroz');
+    }
+    if (r.items.length > 1 && !bigRatio) {
       var base = r.items.slice().sort(function(a,b){return b.parts-a.parts;})[0];
       steps.push('1 parte = uma bolinha do tamanho de uma ervilha. Use sempre o mesmo tamanho.');
       steps.push('Coloque primeiro a <b>'+esc(base.name)+'</b> (a maior quantidade) na paleta.');
@@ -1310,10 +1328,23 @@ if (typeof module !== 'undefined') module.exports = { PAINTS: PAINTS, prepPaints
       steps.push('Teste uma pincelada num cantinho e compare antes de pintar.');
     }
     html += steps.length ? '<ol class="steps">'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>' : '';
+    if (bigRatio) {
+      var base2 = r.items.slice().sort(function(a,b){return b.parts-a.parts;})[0];
+      html += '<div class="big"><h4>Muita tinta de uma cor só? Calma 🙂</h4>'
+        + '<p>Você <b>não precisa</b> fazer '+mx+' bolinhas. Os números são uma <b>proporção</b>: para cada '+mx+' de '+esc(base2.name)+', vai só 1 da outra cor. A outra cor é forte, então entra bem pouquinho.</p>'
+        + '<p><b>Versão pequena</b> (dá para um pedaço da tela):</p><ul>'
+        + r.items.slice().sort(function(a,b){return b.parts-a.parts;}).map(function(i){return '<li><i style="background:'+i.hex+'"></i>'+esc(i.name)+'<b>'+qtd(i.parts)+'</b></li>';}).join('')
+        + '</ul><p><b>Como fazer, aos pouquinhos:</b></p><ol>'
+        + '<li>Coloque a <b>'+esc(base2.name)+'</b> na paleta.</li>'
+        + '<li>Pegue a outra cor só com a <b>pontinha da espátula</b> (do tamanho de um grão de arroz).</li>'
+        + '<li>Misture bem e compare com a cor que você escolheu lá em cima.</li>'
+        + '<li>Ainda está clara? Mais uma pontinha. Repita até chegar no tom.</li>'
+        + '<li>Passou do ponto e escureceu? Junte um pouco mais de '+esc(base2.name)+'. Por isso é sempre melhor ir devagar.</li>'
+        + '</ol><p>Precisa de mais tinta? <b>Dobre tudo</b> (o dobro de cada uma) para a cor continuar igual.</p></div>';
+    }
     var tips = [];
     if (r.items.some(function(i){return i.id==='pb';})) tips.push('O <b>azul ftalo</b> é fortíssimo: use só a pontinha da espátula e vá aumentando.');
     if (r.items.some(function(i){return i.id==='cb';})) tips.push('O <b>preto</b> escurece muito rápido. Coloque pouquinho de cada vez.');
-    if (total >= 20) tips.push('É muito branco para pouca cor: faça <b>uma bolinha de branco</b> e vá colocando a cor com a ponta da espátula até chegar no tom.');
     if (light.length && r.dE >= 0.04) tips.push('Tintas a óleo escurecem um pouco ao secar. Se quiser, deixe um tom mais claro.');
     if (!tips.length) tips.push('Misture sempre um pouco a mais do que vai usar: repetir a cor depois é difícil.');
     html += '<div class="tip">💡 '+tips.join('<br>💡 ')+'</div>';
@@ -1324,8 +1355,9 @@ if (typeof module !== 'undefined') module.exports = { PAINTS: PAINTS, prepPaints
       });
       html += '</div>';
     }
-    html += '</div>';
+    html += '<button class="again" id="again">↑ Escolher outra cor</button></div>';
     $('out').innerHTML = html;
+    $('again').onclick = function(){ scrollTo({ top: 0, behavior: 'smooth' }); };
     [].forEach.call(document.querySelectorAll('.alt'), function(b){
       b.onclick = function(){ var k = +b.dataset.k; var arr = res.slice(); var t = arr[0]; arr[0] = arr[k]; arr[k] = t; render(target, arr); };
     });
