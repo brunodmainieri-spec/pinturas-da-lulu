@@ -1,0 +1,300 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F6F1EA">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Pinturas da Lulu">
+<title>Pinturas da Lulu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/*FONTS*/
+:root{
+  --paper:#F6F1EA; --card:#FFFDF9; --ink:#2B2522; --mut:#7A6F68; --line:#E7DED3;
+  --accent:#B5485F; --radius:20px;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--paper);color:var(--ink)}
+body{font:400 17px/1.45 Nunito,system-ui,sans-serif;min-height:100dvh;padding-bottom:calc(84px + var(--safe-b))}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.wrap{max-width:520px;margin:0 auto;padding:18px 18px 8px}
+header.top{display:flex;align-items:baseline;justify-content:space-between;padding:6px 2px 14px}
+header.top h1{font-size:28px}
+header.top h1 em{font-style:italic;color:var(--accent)}
+header.top small{color:var(--mut);font-size:14px}
+.view{display:none}.view.on{display:block}
+
+/* seletor */
+.swatch{height:132px;border-radius:var(--radius);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);display:flex;align-items:flex-end;justify-content:space-between;padding:14px 16px;transition:background .15s}
+.swatch .hex{font:800 15px Nunito;letter-spacing:.06em;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#2B2522}
+.swatch .lbl{font:600 14px Nunito;padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#2B2522}
+.pad{position:relative;margin-top:14px;border-radius:var(--radius);overflow:hidden;touch-action:none;aspect-ratio:1/1;box-shadow:0 1px 0 rgba(0,0,0,.04),0 8px 24px -12px rgba(60,40,30,.25)}
+.pad canvas{display:block;width:100%;height:100%}
+.knob{position:absolute;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1.5px rgba(0,0,0,.35),0 4px 10px rgba(0,0,0,.25);pointer-events:none}
+.slider{margin-top:16px}
+.slider label{display:flex;justify-content:space-between;font:600 14px Nunito;color:var(--mut);margin-bottom:8px}
+.track{position:relative;height:40px;border-radius:999px;touch-action:none;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.track .knob{top:50%;width:34px;height:34px;margin:-17px 0 0 -17px}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:18px;padding:17px;border:0;border-radius:999px;background:var(--ink);color:#fff;font:800 17px Nunito;letter-spacing:.01em}
+.btn:active{transform:scale(.985)}
+.btn[disabled]{opacity:.6}
+
+.modes{display:flex;gap:6px;margin-top:14px;padding:5px;border-radius:999px;background:#EDE4D8}
+.modes button{flex:1;padding:11px;border:0;border-radius:999px;background:transparent;font:800 15px Nunito;color:var(--mut)}
+.modes button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px -4px rgba(60,40,30,.4)}
+.btn.ghost{background:var(--card);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.photo{position:relative;margin-top:14px;border-radius:var(--radius);overflow:hidden;touch-action:none;box-shadow:0 8px 24px -12px rgba(60,40,30,.25)}
+.photo canvas{display:block;width:100%;height:auto}
+/* receita */
+.recipe{margin-top:18px;background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 10px 30px -18px rgba(60,40,30,.35)}
+.compare{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;overflow:hidden;height:74px}
+.compare div{display:flex;align-items:flex-end;padding:8px 10px;font:600 12px Nunito}
+.compare span{background:rgba(255,255,255,.8);color:#2B2522;padding:3px 8px;border-radius:999px}
+.match{margin:12px 2px 4px;font:600 14px Nunito;color:var(--mut)}
+.match b{color:var(--ink)}
+.recipe h3{font-size:21px;margin:12px 2px 10px}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;margin:4px 0 14px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06)}
+.row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.blob{flex:none;width:34px;height:34px;border-radius:50% 46% 52% 48%/48% 52% 46% 50%;box-shadow:inset 0 -4px 6px rgba(0,0,0,.18),inset 0 3px 4px rgba(255,255,255,.35)}
+.row .nm{flex:1;line-height:1.2}
+.row .nm b{display:block;font:700 16px Nunito}
+.row .nm small{color:var(--mut);font-size:13px}
+.row .pt{font:800 20px Fraunces;min-width:56px;text-align:right}
+.row .pt small{display:block;font:600 11px Nunito;color:var(--mut)}
+.steps{margin:14px 2px 0;padding-left:18px;color:#4A413C;font-size:15px}
+.steps li{margin:6px 0}
+.tip{margin-top:12px;padding:12px 14px;border-radius:14px;background:#F8EEE6;font-size:14.5px;color:#5B4A40}
+.alts{margin-top:16px}
+.alts p{font:600 13px Nunito;color:var(--mut);margin:0 2px 8px}
+.alt{display:flex;align-items:center;gap:10px;width:100%;padding:10px 12px;margin-top:8px;border:1px solid var(--line);border-radius:14px;background:transparent;font:600 14px Nunito;color:var(--ink);text-align:left}
+.alt i{flex:none;width:26px;height:26px;border-radius:8px}
+.hint{color:var(--mut);font-size:14px;text-align:center;margin-top:14px}
+
+/* dicas */
+.guide h2{font-size:26px;margin:4px 2px 6px}
+.guide .intro{color:var(--mut);margin:0 2px 14px}
+details{background:var(--card);border-radius:18px;margin-bottom:10px;box-shadow:0 1px 0 rgba(0,0,0,.03),0 8px 22px -18px rgba(60,40,30,.35)}
+summary{list-style:none;display:flex;align-items:center;gap:12px;padding:16px 16px;font:700 17px Nunito;cursor:pointer}
+summary::-webkit-details-marker{display:none}
+summary .ic{flex:none;width:38px;height:38px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:#F3E7DD}
+summary::after{content:"+";margin-left:auto;font:400 26px Nunito;color:var(--mut);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details .bd{padding:0 18px 16px 18px;color:#4A413C;font-size:15.5px}
+details .bd ol,details .bd ul{padding-left:20px}
+details .bd li{margin:7px 0}
+details .bd b{color:var(--ink)}
+.warn{margin-top:10px;padding:10px 12px;border-radius:12px;background:#FBE9E7;color:#7A2E22;font-size:14.5px}
+.paints{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.paints div{display:flex;align-items:center;gap:8px;font-size:13.5px;line-height:1.15}
+.paints i{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 4px rgba(0,0,0,.18)}
+
+/* nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:10px 14px calc(10px + var(--safe-b));background:rgba(246,241,234,.92);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+nav.tabs button{flex:1;max-width:240px;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px;border:0;border-radius:999px;background:transparent;font:800 15px Nunito;color:var(--mut)}
+nav.tabs button.on{background:var(--ink);color:#fff}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><h1>Pinturas da <em>Lulu</em></h1><small>tinta a óleo</small></header>
+
+  <section id="v-cor" class="view on" aria-label="Escolher cor">
+    <div class="swatch" id="swatch"><span class="lbl" id="lbl">toque para escolher</span><span class="hex" id="hex">#000000</span></div>
+    <div class="modes"><button id="m-esp" class="on">Espectro</button><button id="m-foto">Da foto</button></div>
+    <div id="esp-box">
+      <div class="pad" id="pad" aria-label="Espectro de cores"><canvas id="cv"></canvas><div class="knob" id="k1"></div></div>
+      <div class="slider">
+        <label><span>Mais clara ↔ mais escura</span><span id="vv"></span></label>
+        <div class="track" id="tr"><div class="knob" id="k2"></div></div>
+      </div>
+    </div>
+    <div id="foto-box" hidden>
+      <label class="btn ghost" for="file">📷 Tirar ou escolher uma foto</label>
+      <input type="file" id="file" accept="image/*" hidden>
+      <div class="photo" id="photo" hidden><canvas id="pc"></canvas><div class="knob" id="k3"></div></div>
+      <p class="hint" id="fhint">Use a foto de algo que você quer pintar.</p>
+    </div>
+    <button class="btn" id="go">Como faço essa cor?</button>
+    <div id="out"></div>
+  </section>
+
+  <section id="v-dicas" class="view guide" aria-label="Boas práticas">
+    <h2>Boas práticas</h2>
+    <p class="intro">O básico para começar bem e cuidar do material.</p>
+    <!--GUIDE-->
+  </section>
+</div>
+
+<nav class="tabs">
+  <button id="t-cor" class="on">🎨 Cores</button>
+  <button id="t-dicas">🖌️ Dicas</button>
+</nav>
+
+<script>/*SPECTRAL*/</script>
+<script>/*SOLVER*/</script>
+<script>
+(function(){
+  var sp = window.spectral, P = null;
+  var $ = function(id){ return document.getElementById(id); };
+  var state = { h: 20, s: 0.55, v: 0.85 };
+  try { var s0 = JSON.parse(localStorage.getItem('lulu-cor')); if (s0 && typeof s0.h === 'number') state = s0; } catch(e){}
+
+  // ---- cor ----
+  function hsv2rgb(h, s, v){ var f=function(n){var k=(n+h/60)%6;return v-v*s*Math.max(0,Math.min(k,4-k,1));}; return [f(5),f(3),f(1)].map(function(x){return Math.round(x*255);}); }
+  function rgb2hsv(r,g,b){ r/=255;g/=255;b/=255; var mx=Math.max(r,g,b), mn=Math.min(r,g,b), d=mx-mn, h=0; if(d){ h = mx===r?((g-b)/d)%6 : mx===g?(b-r)/d+2 : (r-g)/d+4; h*=60; if(h<0)h+=360; } return { h:h, s: mx? d/mx : 0, v: mx }; }
+  function hex(rgb){ return '#'+rgb.map(function(x){return x.toString(16).padStart(2,'0');}).join('').toUpperCase(); }
+  function curHex(){ return hex(hsv2rgb(state.h, state.s, state.v)); }
+  function nameOf(h, s, v){
+    if (v < 0.16) return 'quase preto';
+    if (s < 0.1) return v > 0.9 ? 'branco' : (v > 0.6 ? 'cinza claro' : (v > 0.35 ? 'cinza' : 'cinza escuro'));
+    var n = h<12||h>=345?'vermelho':h<38?'laranja':h<62?'amarelo':h<85?'verde-limão':h<160?'verde':h<195?'verde-água':h<250?'azul':h<285?'roxo':h<320?'violeta':'rosa';
+    if (h>=12 && h<45 && v<0.65) n = 'marrom';
+    var t = '';
+    if (v > 0.8 && s < 0.4) t = ' clarinho'; else if (v < 0.45) t = ' escuro'; else if (s < 0.35) t = ' acinzentado';
+    return n + t;
+  }
+
+  // ---- espectro ----
+  var cv = $('cv'), ctx = cv.getContext('2d'), pad = $('pad');
+  function drawPad(){
+    var r = pad.getBoundingClientRect(), d = window.devicePixelRatio||1, W = Math.round(r.width*d), H = Math.round(r.height*d);
+    if (cv.width !== W) { cv.width = W; cv.height = H; }
+    var img = ctx.createImageData(W, H), dt = img.data, i = 0;
+    for (var y = 0; y < H; y++) { var s = 1 - y/(H-1);
+      for (var x = 0; x < W; x++) { var c = hsv2rgb(x/(W-1)*360, s, state.v); dt[i++]=c[0]; dt[i++]=c[1]; dt[i++]=c[2]; dt[i++]=255; } }
+    ctx.putImageData(img, 0, 0);
+  }
+  function drawTrack(){
+    var a = hsv2rgb(state.h, state.s, 1);
+    $('tr').style.background = 'linear-gradient(90deg,'+hex(a)+',#000)';
+  }
+  function paint(){
+    var hx = curHex();
+    $('swatch').style.background = hx; $('hex').textContent = hx; $('lbl').textContent = nameOf(state.h, state.s, state.v);
+    $('k1').style.left = (state.h/360*100)+'%'; $('k1').style.top = ((1-state.s)*100)+'%'; $('k1').style.background = hx;
+    $('k2').style.left = ((1-state.v)*100)+'%'; $('k2').style.background = hx;
+    $('vv').textContent = Math.round(state.v*100)+'%';
+    try { localStorage.setItem('lulu-cor', JSON.stringify(state)); } catch(e){}
+  }
+  function drag(el, fn){
+    function at(e){ var r = el.getBoundingClientRect(); fn(Math.min(1,Math.max(0,(e.clientX-r.left)/r.width)), Math.min(1,Math.max(0,(e.clientY-r.top)/r.height))); }
+    el.addEventListener('pointerdown', function(e){ el.setPointerCapture(e.pointerId); at(e); e.preventDefault(); });
+    el.addEventListener('pointermove', function(e){ if (el.hasPointerCapture(e.pointerId)) at(e); });
+  }
+  var padT = null;
+  drag(pad, function(x, y){ state.h = x*360; state.s = 1-y; drawTrack(); paint(); stale(); });
+  drag($('tr'), function(x){ state.v = 1-x; paint(); clearTimeout(padT); padT = setTimeout(drawPad, 30); stale(); });
+  addEventListener('resize', function(){ drawPad(); });
+
+  // ---- modo foto ----
+  function mode(m){
+    $('m-esp').classList.toggle('on', m==='esp'); $('m-foto').classList.toggle('on', m==='foto');
+    $('esp-box').hidden = m!=='esp'; $('foto-box').hidden = m!=='foto';
+    if (m==='esp') { drawTrack(); drawPad(); }
+  }
+  $('m-esp').onclick = function(){ mode('esp'); };
+  $('m-foto').onclick = function(){ mode('foto'); };
+  var pc = $('pc'), pctx = pc.getContext('2d', { willReadFrequently: true });
+  $('file').onchange = function(){
+    var f = this.files && this.files[0]; if (!f) return;
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var k = Math.min(1, 1200 / Math.max(img.width, img.height));
+      pc.width = Math.round(img.width*k); pc.height = Math.round(img.height*k);
+      pctx.drawImage(img, 0, 0, pc.width, pc.height); URL.revokeObjectURL(url);
+      $('photo').hidden = false; $('k3').style.display = 'none';
+      $('fhint').textContent = 'Toque (ou arraste) na foto em cima da cor que você quer.';
+    };
+    img.src = url;
+  };
+  drag($('photo'), function(x, y){
+    var cx = Math.round(x*(pc.width-1)), cy = Math.round(y*(pc.height-1)), R = 4;
+    var x0 = Math.max(0, cx-R), y0 = Math.max(0, cy-R), w = Math.min(pc.width-x0, 2*R+1), h = Math.min(pc.height-y0, 2*R+1);
+    var d = pctx.getImageData(x0, y0, w, h).data, s = [0,0,0], n = 0;
+    for (var i = 0; i < d.length; i += 4) { s[0]+=d[i]; s[1]+=d[i+1]; s[2]+=d[i+2]; n++; }
+    var c = rgb2hsv(s[0]/n, s[1]/n, s[2]/n); state.h = c.h; state.s = c.s; state.v = c.v;
+    var k3 = $('k3'); k3.style.display = 'block'; k3.style.left = (x*100)+'%'; k3.style.top = (y*100)+'%'; k3.style.background = curHex();
+    paint(); stale();
+  });
+
+  // ---- receita ----
+  var last = null;
+  function stale(){ if (last && last !== curHex()) { $('out').innerHTML = ''; last = null; } }
+  function qual(dE){ return dE < 0.02 ? 'praticamente igual' : dE < 0.04 ? 'bem parecida' : dE < 0.07 ? 'parecida' : 'a mais próxima possível com suas tintas'; }
+  function esc(t){ var d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+  function render(target, res){
+    var r = res[0], total = r.items.reduce(function(a,b){return a+b.parts;},0);
+    var light = r.items.filter(function(i){return i.id==='tw'||i.id==='zw';});
+    var html = '<div class="recipe">'
+      + '<div class="compare"><div style="background:'+target+'"><span>você escolheu</span></div><div style="background:'+r.hex+'"><span>a mistura dá</span></div></div>'
+      + '<p class="match">Resultado: <b>'+qual(r.dE)+'</b></p>'
+      + '<h3>'+(r.items.length===1?'Use a tinta pura':'Receita')+'</h3>'
+      + '<div class="bar">'+r.items.map(function(i){return '<i style="flex:'+i.parts+';background:'+i.hex+'"></i>';}).join('')+'</div>';
+    r.items.forEach(function(i){
+      html += '<div class="row"><span class="blob" style="background:'+i.hex+'"></span><span class="nm"><b>'+esc(i.name)+'</b><small>'+esc(i.pt)+'</small></span>'
+        + '<span class="pt">'+i.parts+'<small>'+(i.parts===1?'parte':'partes')+'</small></span></div>';
+    });
+    var steps = [];
+    if (r.items.length > 1) {
+      var base = r.items.slice().sort(function(a,b){return b.parts-a.parts;})[0];
+      steps.push('1 parte = uma bolinha do tamanho de uma ervilha. Use sempre o mesmo tamanho.');
+      steps.push('Coloque primeiro a <b>'+esc(base.name)+'</b> (a maior quantidade) na paleta.');
+      steps.push('Vá juntando as outras <b>aos pouquinhos</b>, misturando com a espátula até não ter listras.');
+      steps.push('Teste uma pincelada num cantinho e compare antes de pintar.');
+    }
+    html += steps.length ? '<ol class="steps">'+steps.map(function(s){return '<li>'+s+'</li>';}).join('')+'</ol>' : '';
+    var tips = [];
+    if (r.items.some(function(i){return i.id==='pb';})) tips.push('O <b>azul ftalo</b> é fortíssimo: use só a pontinha da espátula e vá aumentando.');
+    if (r.items.some(function(i){return i.id==='cb';})) tips.push('O <b>preto</b> escurece muito rápido. Coloque pouquinho de cada vez.');
+    if (total >= 20) tips.push('É muito branco para pouca cor: faça <b>uma bolinha de branco</b> e vá colocando a cor com a ponta da espátula até chegar no tom.');
+    if (light.length && r.dE >= 0.04) tips.push('Tintas a óleo escurecem um pouco ao secar. Se quiser, deixe um tom mais claro.');
+    if (!tips.length) tips.push('Misture sempre um pouco a mais do que vai usar: repetir a cor depois é difícil.');
+    html += '<div class="tip">💡 '+tips.join('<br>💡 ')+'</div>';
+    if (res.length > 1) {
+      html += '<div class="alts"><p>Outras formas de chegar perto</p>';
+      res.slice(1,3).forEach(function(a, k){
+        html += '<button class="alt" data-k="'+(k+1)+'"><i style="background:'+a.hex+'"></i>'+a.items.map(function(i){return i.parts+' '+esc(i.name);}).join(' + ')+'</button>';
+      });
+      html += '</div>';
+    }
+    html += '</div>';
+    $('out').innerHTML = html;
+    [].forEach.call(document.querySelectorAll('.alt'), function(b){
+      b.onclick = function(){ var k = +b.dataset.k; var arr = res.slice(); var t = arr[0]; arr[0] = arr[k]; arr[k] = t; render(target, arr); };
+    });
+  }
+  $('go').onclick = function(){
+    var b = this, target = curHex();
+    b.disabled = true; b.innerHTML = '<span class="spin"></span> Misturando…';
+    setTimeout(function(){
+      if (!P) P = prepPaints(sp);
+      var res = solveColor(sp, P, target);
+      last = target; render(target, res);
+      b.disabled = false; b.textContent = 'Como faço essa cor?';
+      $('out').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 30);
+  };
+
+  // ---- abas ----
+  function tab(t){
+    $('v-cor').classList.toggle('on', t==='cor'); $('v-dicas').classList.toggle('on', t==='dicas');
+    $('t-cor').classList.toggle('on', t==='cor'); $('t-dicas').classList.toggle('on', t==='dicas');
+    scrollTo(0,0); if (t==='cor') drawPad();
+  }
+  $('t-cor').onclick = function(){ tab('cor'); };
+  $('t-dicas').onclick = function(){ tab('dicas'); };
+
+  drawPad(); drawTrack(); paint();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+})();
+</script>
+</body>
+</html>
